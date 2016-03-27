@@ -18,6 +18,7 @@ R298 to R304 and R297 to R305. Yep, crap soldering, if you can do better on 0402
 
 With that done, I added this to the dts
 
+```
 &ecspi1 {
         fsl,spi-num-chipselects = <1>;
         cs-gpios = <&gpio5 17 0>;
@@ -32,7 +33,7 @@ With that done, I added this to the dts
         };
  
 };
-
+```
 then added the jedec id for the rom I'm using to spi-nor.c and I can see the device in Linux and program it.
 
 But.....  (yes, there's always a 'but')..
@@ -75,36 +76,40 @@ Remember to remove R304,  don't do what I did first time and remove R305 because
 
 then a couple of mods to the dts to use the new CS0
 
+<pre>
 &ecspi1 {
-        fsl,spi-num-chipselects = <1>;
-        cs-gpios = <&gpio**2 30** 0>;
+        fsl,spi-num-chipselects = &lt;1&gt;;
+        cs-gpios = &lt;&gpio<b>2 30</b> 0&gt;;
         pinctrl-names = "default";
-        pinctrl-0 = <&pinctrl_ecspi1>;
+        pinctrl-0 = &lt;&pinctrl_ecspi1&gt;;
         status = "okay";
 
         flash: m25p80@0 {
                 compatible = "amic,a25l016", "jedec,spi-nor";
-                spi-max-frequency = <20000000>;
-                reg = <0>;
+                spi-max-frequency = &lt;20000000&gt;;
+                reg = &lt;0&gt;;
         };
- 
 };
+</pre>
 
 and we need to make sure it's muxed properly
 
+<pre>
                 pinctrl_ecspi1: ecspi1grp {
-                        fsl,pins = <
+                        fsl,pins = &lt;
                                 MX6QDL_PAD_EIM_D16__ECSPI1_SCLK         0x100b1
                                 MX6QDL_PAD_EIM_D17__ECSPI1_MISO         0x100b1
                                 MX6QDL_PAD_EIM_D18__ECSPI1_MOSI         0x100b1
-                                **MX6QDL_PAD_EIM_EB2__GPIO2_IO30      0x000b1**         /* CS0 */
+                                <b>MX6QDL_PAD_EIM_EB2__GPIO2_IO30      0x000b1</b>         /* CS0 */
 /*                                MX6QDL_PAD_DISP0_DAT23__GPIO5_IO17      0x000b1        */
-                        >;
+                        &gt;;
                 };
-
+</pre>
 Now boot and check we can see the flash device with the new connection:
+```
 [    0.187806] m25p80 spi0.0: a25l016 (2048 Kbytes)
 [    0.188494] spi_imx 2008000.ecspi: probed
+```
 
 Lastly, move R246 to R322
 
