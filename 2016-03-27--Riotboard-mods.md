@@ -115,5 +115,11 @@ Lastly, move R246 to R322
 
 [[/images/4.jpg]]
 
-at this point the boot switches gain some additional options
+at this point the boot switches gain an additional option
 
+### SPI
+
+Switch|D1|D2|D3|D4|D5|D6|D7|D8
+---|---|---|---|---|---|---|---|---
+SW1|On|Off|Off|On|
+<br>
