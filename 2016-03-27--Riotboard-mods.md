@@ -126,7 +126,7 @@ SW1|On|Off|Off|On|
 
 Of course, this didn't work..  Something was missing.
 
-The i.MX6 version of u-boot has an interesting additional command called bmode which uoi can use to override the boot switches or fuses, so when booted to the u-boot cli from SD card, I could remove the card and then enter
+The i.MX6 version of u-boot has an interesting additional command called bmode which you can use to override the boot switches or fuses, so when booted to the u-boot cli from SD card, I could remove the card and then enter
 <pre>
 bmode ecspi1:0
 </pre>
