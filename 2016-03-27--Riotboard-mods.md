@@ -123,3 +123,30 @@ Switch|D1|D2|D3|D4|D5|D6|D7|D8
 ---|---|---|---|---|---|---|---|---
 SW1|On|Off|Off|On|
 <br>
+
+Of course, this didn't work..  Something was missing.
+
+The i.MX6 version of u-boot has an interesting additional command called bmode which uoi can use to override the boot switches or fuses, so when booted to the u-boot cli from SD card, I could remove the card and then enter
+<pre>
+bmode ecspi1:0
+</pre>
+after entering the command the SoC is reset and it boots from the device specified in the command. This worked, so I knew it was simply something I was missing in the BOOT_CFG jumpering.
+Some digging around in the code u-boot uses for the bmode command finally revealed the problem. Back in table 8-20:
+
+[[/images/8-20.jpg]]
+
+Notice BOOTCFG4[3] SPI Addressing which defaults to 0 and is tied low in the schematics by R282. Two byte addressing is only going to allow 64KB. u-boot compiles to around 400KB and I'm using a 2MB part, so three byte addressing is going to be required.
+
+This is a bit of a problem, unlike the problem with BOOT_CFG1[4] we don't have the choice to simply move a resistor, R282 is the only connection and it's tied to GND when we need a connection to VDD_NVCC.
+
+All is not lost however, but.. well.. this one is rather tricky. You'll need two fine tipped soldering irons, a steady hand and probably a magnifier to pull it off. There's a cap close to R282 that has VDD_NVCC, unfortunately not the closest one, and this is the tricky part. The picture shows it much better than I can ever hope to describe it
+
+[[images/R282.jpg]]
+
+
+So, with that final change in place, u-boot in the SPI device and the boot switches set as above.. It works!
+
+You'll need to make a couple of changes to u-boot for it to be useful though. Currently include/configs/embestmx6boards.h supports both the riotboard and the marsboard and makes a fairly simplistic assumption. If ENV_IS_IN_MMC is defined then it's a riotboard, else if ENV_IS_IN_SPI is defined then it's a marsboard. The only real difference this makes, in addition to the location of the environment, is the number of mmc/sd channels supported and the default name of the devicetree. 
+These days I'd suggest using the extlinux.conf file that's supported by the config_distro_bootcmd stuff and specifying the devicetree in there. That just leaves the mmc channel setup as otherwise u-boot compiled for marsboard should work on riotboard too - at runtime it uses the difference between riotboard having an i.MX6 Solo and marsboard having an i.MX6 Dual to work out what board it's running on.
+
+
