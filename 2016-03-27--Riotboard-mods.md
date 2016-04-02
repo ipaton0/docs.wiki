@@ -147,6 +147,10 @@ All is not lost however, but.. well.. this one is rather tricky. You'll need two
 So, with that final change in place, u-boot in the SPI device and the boot switches set as above.. It works!
 
 You'll need to make a couple of changes to u-boot for it to be useful though. Currently include/configs/embestmx6boards.h supports both the riotboard and the marsboard and makes a fairly simplistic assumption. If ENV_IS_IN_MMC is defined then it's a RiotBoard, else if ENV_IS_IN_SPI is defined then it's a MarsBoard. The only real difference this makes, in addition to the location of the environment, is the number of mmc/sd channels supported and the default name of the devicetree. 
-These days I'd suggest using the extlinux.conf file that's supported by the config_distro_bootcmd stuff and specifying the devicetree in there. That just leaves the mmc channel setup as otherwise u-boot compiled for marsboard should work on riotboard too - at runtime it uses the difference between riotboard having an i.MX6 Solo and marsboard having an i.MX6 Dual to work out what board it's running on.
 
+These days I'd suggest using the extlinux.conf file that's supported by the config_distro_bootcmd stuff and specifying the devicetree in there. It gives you some flexibility to have different kernels available that use different devicetree files - one huge advantage to this is that you can tinker with one kernel/devicetree while keeping a 'recovery' version that you know you're going to be able to boot from when you've broken your development one.
+
+That just leaves the mmc channel setup as otherwise u-boot compiled for marsboard should work on riotboard too - at runtime it uses the difference between riotboard having an i.MX6 Solo and marsboard having an i.MX6 Dual to work out what board it's running on.
+
+I did some mods to u-boot, but chances are that if you're willing / able to do the above to your board you won't have any problems with changes to u-boot.  If not then let me know and I'll see about cleaning them up and publishing them somewhere.
 
